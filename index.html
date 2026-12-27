@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#153b32">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Fitnesstraining">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Mein Fitnesstraining 61+</title>
+<style>
+:root{color-scheme:light;--green:#153b32;--mint:#e7f2ed;--bg:#f4f6f4;--ink:#17231e;--muted:#66736c;--line:#dce4de}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+header{background:var(--green);color:white;padding:22px 18px 20px;border-radius:0 0 22px 22px}header h1{font-size:23px;margin:0 0 5px}header p{margin:0;color:#d4e4dc;font-size:13px}
+main{max-width:680px;margin:auto;padding:16px 14px 36px}.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}.stat,.panel{background:white;border:1px solid var(--line);border-radius:16px;padding:14px}.stat strong{font-size:25px;display:block}.muted{color:var(--muted);font-size:13px}
+.progress{height:8px;background:#e6ece8;border-radius:9px;overflow:hidden;margin-top:8px}.progress span{display:block;height:100%;background:#26966b;width:0}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:16px 0}.tabs button,.action{border:0;border-radius:12px;padding:12px;font-weight:650;font-size:15px;background:#e5ebe7;color:var(--green)}.tabs button.active,.action.primary{background:var(--green);color:white}
+h2{font-size:20px;margin:16px 2px 4px}.sub{color:var(--muted);font-size:13px;margin:0 2px 12px}
+.exercise{display:flex;gap:12px;align-items:flex-start;background:white;border:1px solid var(--line);border-radius:14px;padding:13px;margin:8px 0}.exercise input{width:22px;height:22px;accent-color:#18865e;margin:1px 0 0}.exercise label{flex:1}.exercise b{display:block;margin-bottom:4px}.exercise small{color:var(--muted)}
+.panel{margin-top:14px}.row{display:flex;align-items:center;justify-content:space-between;gap:10px}.action{cursor:pointer}.action:disabled{opacity:.45}.weekrow{display:flex;align-items:center;gap:10px;margin-top:10px}.weekrow button{min-width:42px}.weekrow .progress{flex:1;margin:0}
+input[type=number]{width:76px;padding:8px;border:1px solid var(--line);border-radius:8px;font-size:15px}
+.history-item{padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}.history-item:last-child{border:0}
+footer{color:var(--muted);font-size:12px;line-height:1.5;padding:16px 3px}
+</style>
+</head>
+<body>
+<header><h1>Mein Fitnesstraining 61+</h1><p>Dein persönlicher Trainingsbegleiter · 2 Tage pro Woche</p></header>
+<main>
+<section class="stats">
+ <div class="stat"><strong id="completed">0</strong><span class="muted">abgeschlossene Einheiten</span></div>
+ <div class="stat"><strong id="weekLabel">1 / 12</strong><span class="muted">Trainingswoche</span></div>
+</section>
+<div class="panel"><div class="row"><b>Wochenfortschritt</b><span class="muted" id="progressLabel">0 %</span></div><div class="progress"><span id="progressBar"></span></div></div>
+<div class="tabs"><button id="tue" class="active" onclick="selectDay('tue')">Dienstag</button><button id="fri" onclick="selectDay('fri')">Freitag</button></div>
+<h2 id="dayTitle">Dienstag – Kraft + Rudern</h2><p class="sub" id="daySub">Ganzkörpertraining und moderate Ausdauer</p>
+<div id="exerciseList"></div>
+<div class="panel">
+ <div class="row"><b>Trainingswoche</b><b id="weekNumber">1 von 12</b></div>
+ <div class="weekrow"><button class="action" onclick="changeWeek(-1)">−</button><div class="progress"><span id="weekBar"></span></div><button class="action" onclick="changeWeek(1)">+</button></div>
+ <p class="muted" id="phase" style="margin-bottom:0">Einstieg: locker beginnen, zunächst 2 Sätze.</p>
+</div>
+<div class="panel">
+ <b>Training abschließen</b><p class="muted">Wenn alle Übungen abgehakt sind, kannst du die Einheit speichern.</p>
+ <button class="action primary" id="finish" disabled onclick="finishWorkout()">Einheit abschließen</button>
+</div>
+<div class="panel">
+ <b>Trainingshistorie</b><div id="history" class="muted" style="margin-top:8px">Noch keine Einheiten gespeichert.</div>
+</div>
+<div class="panel">
+ <div class="row"><b>Datensicherung</b><button class="action" onclick="exportData()">Daten exportieren</button></div>
+ <p class="muted">Deine Einträge werden auf diesem Gerät gespeichert. Exportiere gelegentlich eine Sicherung.</p>
+ <button class="action" onclick="resetData()">Alle Trainingsdaten löschen</button>
+</div>
+<footer>Trainiere kontrolliert und ohne Schmerzen. Wähle ein Gewicht, bei dem die letzten Wiederholungen anstrengend, aber technisch sauber bleiben. Bei bestehenden Erkrankungen oder längerer Trainingspause Belastbarkeit ärztlich abklären. Bei Brustschmerz, Schwindel oder ungewöhnlicher Atemnot abbrechen und medizinisch abklären lassen.<br><br>Hinweis: Zwei Einheiten pro Woche sind ein guter Einstieg. Für allgemeine Gesundheitsziele sind zusätzliche Spaziergänge an den übrigen Tagen sinnvoll.</footer>
+</main>
+<script>
+const plans={
+ tue:{title:"Dienstag – Kraft + Rudern",sub:"Ganzkörpertraining und moderate Ausdauer",items:[
+ ["Aufwärmen","Hometrainer · 8 Minuten"],["Kniebeugen mit Hantel","3 × 12 Wiederholungen"],["Rudern mit Hanteln","3 × 12 Wiederholungen"],["Brustdrücken mit Hanteln","3 × 12 Wiederholungen"],["Bizepscurls","2 × 12 Wiederholungen"],["Bird Dog","2 × 10 je Seite"],["Rudergerät","12–17 Minuten moderat"],["Dehnen","5 Minuten"]
+ ]},
+ fri:{title:"Freitag – Kraft + Hometrainer",sub:"Ganzkörpertraining und moderate Ausdauer",items:[
+ ["Aufwärmen","Hometrainer · 8 Minuten"],["Kreuzheben mit Hanteln","3 × 10 Wiederholungen"],["Schulterdrücken","2 × 12 Wiederholungen"],["Brustdrücken mit Stretchband","3 × 12 Wiederholungen"],["Seitliches Beinheben mit Band","2 × 12 je Bein"],["Unterarmstütz","2 × 20–30 Sekunden"],["Hometrainer","17–25 Minuten moderat"],["Dehnen","5 Minuten"]
+ ]}}
+let state=JSON.parse(localStorage.getItem("fit61")||'{"week":1,"history":[],"checks":{}}');
+let day="tue";
+function save(){localStorage.setItem("fit61",JSON.stringify(state));render()}
+function key(i){return day+"-"+i}
+function render(){
+ document.getElementById("completed").textContent=state.history.length;
+ document.getElementById("weekLabel").textContent=state.week+" / 12";
+ document.getElementById("weekNumber").textContent=state.week+" von 12";
+ document.getElementById("weekBar").style.width=(state.week/12*100)+"%";
+ let phase=state.week<=2?"Einstieg: locker beginnen, zunächst 2 Sätze.":state.week<=4?"Aufbau: bei guter Verträglichkeit auf 2–3 Sätze steigern.":state.week<=8?"Trainingsphase: bis zu 3 Sätze, Ausdauer schrittweise verlängern.":"Festigung: Technik beibehalten und Belastung behutsam steigern.";
+ document.getElementById("phase").textContent=phase;
+ document.getElementById("tue").classList.toggle("active",day==="tue");document.getElementById("fri").classList.toggle("active",day==="fri");
+ const p=plans[day];document.getElementById("dayTitle").textContent=p.title;document.getElementById("daySub").textContent=p.sub;
+ const list=document.getElementById("exerciseList");list.innerHTML="";
+ p.items.forEach((it,i)=>{const div=document.createElement("div");div.className="exercise";const cb=document.createElement("input");cb.type="checkbox";cb.checked=!!state.checks[key(i)];cb.id="e"+i;cb.onchange=()=>{state.checks[key(i)]=cb.checked;save()};const label=document.createElement("label");label.htmlFor=cb.id;const b=document.createElement("b");b.textContent=it[0];const sm=document.createElement("small");sm.textContent=it[1];label.append(b,sm);div.append(cb,label);list.append(div)});
+ document.getElementById("finish").disabled=!p.items.every((_,i)=>state.checks[key(i)]);
+ const hist=document.getElementById("history");hist.innerHTML="";
+ if(!state.history.length)hist.textContent="Noch keine Einheiten gespeichert.";
+ [...state.history].reverse().forEach(h=>{const d=document.createElement("div");d.className="history-item";d.textContent=h.day+" · Woche "+h.week+" · "+new Date(h.date).toLocaleDateString("de-DE");hist.append(d)});
+}
+function selectDay(d){day=d;render()}
+function changeWeek(n){state.week=Math.max(1,Math.min(12,state.week+n));save()}
+function finishWorkout(){state.history.push({day:day==="tue"?"Dienstag":"Freitag",week:state.week,date:new Date().toISOString()});plans[day].items.forEach((_,i)=>delete state.checks[key(i)]);save()}
+function resetData(){if(confirm("Wirklich alle gespeicherten Trainingsdaten löschen?")){state={week:1,history:[],checks:{}};save()}}
+function exportData(){const blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="fitnesstraining-sicherung.json";a.click();URL.revokeObjectURL(a.href)}
+render();
+if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}))}
+</script>
+</body></html>
